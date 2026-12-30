@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-950: #220b4c;
+  --color-brand-900: #361573;
+  --color-brand-800: #451c8f;
+  --color-brand-700: #5425a8;
+  --color-brand-600: #6634be;
+  --color-brand-500: #7c4fd1;
+  --color-brand-400: #a07de0;
+  --color-brand-200: #d8c8f6;
+  --color-brand-100: #ede6fb;
+  --color-brand-50: #f5f3fa;
+
+  --color-silver-500: #8c90a0;
+  --color-silver-400: #adb1c0;
+  --color-silver-300: #c4c6d0;
+  --color-silver-200: #dcdee6;
+  --color-silver-100: #eceef3;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --surface-canvas: #f5f3fa;
+    --surface-panel: #ffffff;
+    --surface-subtle: #efecf6;
+    --border-hairline: #dcdbe6;
+    --text-primary: #171422;
+    --text-secondary: #565269;
+    --text-muted: #76728a;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --surface-canvas: #11101a;
+    --surface-panel: #191726;
+    --surface-subtle: #221f33;
+    --border-hairline: #2d2942;
+    --text-primary: #f2f0f8;
+    --text-secondary: #b7b3c9;
+    --text-muted: #8b86a3;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle 3D silver-purple layered surface for hero & focal anchors */
+.shiv-surface-3d {
+  background: linear-gradient(145deg, #ffffff 0%, #f4f2f9 55%, #e8e5f2 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 16px 36px -18px rgba(84, 37, 168, 0.18),
+    0 2px 6px rgba(23, 20, 34, 0.05);
+}
+
+.dark .shiv-surface-3d {
+  background: linear-gradient(145deg, #211d33 0%, #191726 55%, #141220 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 20px 40px -20px rgba(0, 0, 0, 0.65);
+}
+
+.shiv-brand-3d {
+  background: linear-gradient(135deg, #6b39c4 0%, #5425a8 52%, #3a177a 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 10px 22px -10px rgba(84, 37, 168, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print layout strictly isolates tax invoice */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-invoice,
+  #printable-invoice * {
+    visibility: visible;
+  }
+  #printable-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

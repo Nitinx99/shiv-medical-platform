@@ -1,0 +1,373 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account and assigned RBAC role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "pharmacist", "sales", "inventory", "delivery", "customer"] },
+        "active": { "type": "boolean" },
+        "phone": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Pharmacy configuration for invoices, GST tax, and alert thresholds",
+      "type": "object",
+      "properties": {
+        "pharmacyName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "licenseNo": { "type": "string", "maxLength": 80 },
+        "gstin": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "invoicePrefix": { "type": "string", "maxLength": 16 },
+        "defaultGstPercent": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "expiryAlertDays": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "demoSeeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["pharmacyName", "invoicePrefix", "defaultGstPercent", "lowStockThreshold", "expiryAlertDays", "currency", "updatedAt"]
+    },
+    "Medicine": {
+      "title": "Medicine",
+      "description": "Medicine master record with catalog, tax, and reorder settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "genericName": { "type": "string", "maxLength": 160 },
+        "brandName": { "type": "string", "maxLength": 160 },
+        "strength": { "type": "string", "maxLength": 60 },
+        "dosageForm": { "type": "string", "maxLength": 60 },
+        "packSize": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "maxLength": 80 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "hsnCode": { "type": "string", "maxLength": 24 },
+        "gstPercent": { "type": "number" },
+        "scheduleType": { "type": "string", "enum": ["OTC", "H", "H1", "X"] },
+        "manufacturer": { "type": "string", "maxLength": 120 },
+        "reorderLevel": { "type": "number" },
+        "requiresPrescription": { "type": "boolean" },
+        "rackLocation": { "type": "string", "maxLength": 40 },
+        "totalStock": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "genericName", "brandName", "strength", "dosageForm", "category", "gstPercent", "scheduleType", "reorderLevel", "requiresPrescription", "totalStock", "active", "createdAt", "updatedAt"]
+    },
+    "MedicineBatch": {
+      "title": "MedicineBatch",
+      "description": "Batch-level inventory with expiry dates, cost, and MRP",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "medicineId": { "type": "string", "maxLength": 128 },
+        "batchNo": { "type": "string", "maxLength": 64 },
+        "expiryDate": { "type": "string", "maxLength": 16 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "purchaseRate": { "type": "number" },
+        "mrp": { "type": "number" },
+        "saleRate": { "type": "number" },
+        "quantity": { "type": "number" },
+        "initialQuantity": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "low", "blocked", "expired", "depleted"] },
+        "receivedDate": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "medicineId", "batchNo", "expiryDate", "purchaseRate", "mrp", "saleRate", "quantity", "initialQuantity", "status", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Pharmaceutical distributor or vendor record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "gstNumber": { "type": "string", "maxLength": 40 },
+        "paymentTerms": { "type": "string", "maxLength": 60 },
+        "outstandingBalance": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "phone", "active", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier purchase order and receiving ledger",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "invoiceNo": { "type": "string", "maxLength": 64 },
+        "invoiceDate": { "type": "string", "maxLength": 16 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["draft", "ordered", "partially_received", "received", "cancelled", "returned"] },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "taxTotal": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "invoiceNo", "invoiceDate", "supplierId", "supplierName", "status", "grandTotal", "paymentStatus", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Permanent customer profile with consent preferences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerCode": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 16 },
+        "allergies": { "type": "string", "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "dataConsent": { "type": "boolean" },
+        "aiChatConsent": { "type": "boolean" },
+        "linkedUserId": { "type": "string", "maxLength": 128 },
+        "totalOrders": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerCode", "name", "phone", "dataConsent", "totalOrders", "totalSpent", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Completed POS sale invoice or linked return reversal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "invoiceNo": { "type": "string", "maxLength": 64 },
+        "saleDate": { "type": "string", "maxLength": 16 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "customerUserId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["completed", "returned", "partially_returned", "cancelled"] },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "taxTotal": { "type": "number" },
+        "roundOff": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "upi", "card", "mixed"] },
+        "paymentStatus": { "type": "string", "enum": ["paid", "pending", "refunded"] },
+        "paymentReference": { "type": "string", "maxLength": 100 },
+        "cashierId": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "invoiceNo", "saleDate", "customerName", "status", "subtotal", "taxTotal", "grandTotal", "paymentMethod", "paymentStatus", "cashierId", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable stock movement ledger record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "medicineId": { "type": "string", "maxLength": 128 },
+        "medicineName": { "type": "string", "maxLength": 160 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "batchNo": { "type": "string", "maxLength": 64 },
+        "movementType": { "type": "string", "enum": ["stock_in", "stock_out", "sale", "sale_return", "purchase_receive", "purchase_return", "adjustment", "damage", "block", "unblock"] },
+        "quantityDelta": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "medicineId", "medicineName", "batchId", "batchNo", "movementType", "quantityDelta", "previousQty", "newQty", "userId", "createdAt"]
+    },
+    "Prescription": {
+      "title": "Prescription",
+      "description": "Prescription record submitted for qualified pharmacist review",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "doctorName": { "type": "string", "maxLength": 140 },
+        "medicineNames": { "type": "string", "maxLength": 400 },
+        "fileRef": { "type": "string", "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "needs_info"] },
+        "reviewerId": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "reviewNotes": { "type": "string", "maxLength": 500 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "uploadedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerName", "medicineNames", "status", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "DeliveryOrder": {
+      "title": "DeliveryOrder",
+      "description": "Home delivery fulfillment order with assignment and POD",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderNo": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "addressSnapshot": { "type": "string", "maxLength": 320 },
+        "instructions": { "type": "string", "maxLength": 320 },
+        "itemsSummary": { "type": "string", "maxLength": 500 },
+        "medicineCount": { "type": "number" },
+        "requiresPrescription": { "type": "boolean" },
+        "prescriptionId": { "type": "string", "maxLength": 128 },
+        "prescriptionApproved": { "type": "boolean" },
+        "deliveryFee": { "type": "number" },
+        "orderAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "upi", "card", "prepaid"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "collected"] },
+        "status": { "type": "string", "enum": ["requested", "under_review", "approved", "packed", "assigned", "out_for_delivery", "delivered", "failed", "cancelled", "on_hold"] },
+        "assignedStaffId": { "type": "string", "maxLength": 128 },
+        "assignedStaffName": { "type": "string", "maxLength": 120 },
+        "proofOfDelivery": { "type": "string", "maxLength": 240 },
+        "failedReason": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNo", "customerName", "customerPhone", "addressSnapshot", "itemsSummary", "deliveryFee", "orderAmount", "paymentMethod", "paymentStatus", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AiSession": {
+      "title": "AiSession",
+      "description": "Consented AI health information conversation session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "language": { "type": "string", "enum": ["en", "hi", "gu"] },
+        "consentGiven": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "language", "consentGiven", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Message inside a consented AI health education session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "maxLength": 6000 },
+        "riskLevel": { "type": "string", "enum": ["low", "caution", "refusal", "emergency"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "role", "content", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational and administrative audit trail",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 360 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "userRole": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "entityType", "summary", "userId", "userRole", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and RBAC role assignments"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store profile, GST tax settings, invoice numbering, and alert thresholds"
+    },
+    "/medicines/{medicineId}": {
+      "schema": { "$ref": "#/entities/Medicine" },
+      "description": "Medicine master catalog"
+    },
+    "/medicine_batches/{batchId}": {
+      "schema": { "$ref": "#/entities/MedicineBatch" },
+      "description": "Individual medicine batches with expiry and stock tracking"
+    },
+    "/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "Supplier directory"
+    },
+    "/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "Purchase orders and goods receiving records"
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Permanent customer records with privacy consent preferences"
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Completed POS sales invoices and linked returns"
+    },
+    "/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable stock movement audit trail"
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": { "$ref": "#/entities/Prescription" },
+      "description": "Prescription upload references and pharmacist review queue"
+    },
+    "/delivery_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryOrder" },
+      "description": "Home delivery order fulfillment queue"
+    },
+    "/ai_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AiSession" },
+      "description": "Consented AI health education chat sessions"
+    },
+    "/ai_sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Messages inside an AI health chat session"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable operational audit logs"
+    }
+  }
+}
